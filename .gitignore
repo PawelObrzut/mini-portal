@@ -1,6 +1,13 @@
+# Modules and distribution
 node_modules/
 dist/
 
+# Secrets
 .env
 .env.*
 !.env.example
+
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3

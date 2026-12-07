@@ -6,7 +6,7 @@ This is an example of a simple fullstack web application based on Node.js + Reac
  - Node.j (v.26.14.0)
  - Express.js
  - React
- - SQLite
+ - SQLite [better-sqlite3](https://github.com/WiseLibs/better-sqlite3/blob/HEAD/docs/api.md#new-databasepath-options)
 
 ---
 # Project structure
