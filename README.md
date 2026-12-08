@@ -16,3 +16,13 @@ mini-portal/
 ├── server/
 └── README.md
 ```
+
+---
+# Testing
+For unit and integration testing a **Vitest** library is implemented for this project. It is a convienient solution for testing both backend and frontend layers of this application.
+HTTP testing is supplemented with **Supertest** library. 
+
+execute test suits with the following command:
+```
+npm test
+```

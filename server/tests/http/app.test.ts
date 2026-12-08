@@ -1,0 +1,49 @@
+
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import request from "supertest";
+import Database from "better-sqlite3";
+
+import createApp from "#/app.js";
+import { initializeSchema } from "#/db/schema.js";
+
+describe("Express application", () => {
+  let db: Database.Database;
+  let app: ReturnType<typeof createApp>;
+
+  beforeEach(() => {
+    db = new Database(":memory:");
+    initializeSchema(db);
+    app = createApp(db);
+  });
+
+  afterEach(() => {
+    db.close();
+  });
+
+  it("returns a successful database connection response", async () => {
+    const response = await request(app)
+      .get("/api/db-test");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      status: "ok",
+      database: { connected: 1 },
+    });
+  });
+
+  it("registers a new user", async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({
+        email: "test@example.com",
+        password: "someLamePassword123!"
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body).toEqual({
+      id: expect.any(Number),
+      email: "test@example.com",
+      created_at: expect.any(String)
+    })
+  });
+});
