@@ -3,7 +3,7 @@ import Database from "better-sqlite3";
 import bcrypt from "bcrypt";
 
 import { initializeSchema } from "../../src/db/schema.js";
-import { registerUser, EmailAlreadyRegisteredError } from "../../src/services/auth.service.js";
+import { registerUser, EmailAlreadyRegisteredError } from "#/services/auth.service.js";
 
 describe("User registration", () => {
   let db: Database.Database;

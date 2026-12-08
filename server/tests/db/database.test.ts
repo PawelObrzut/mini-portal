@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import Database from "better-sqlite3";
 
-import { initializeSchema } from "../../src/db/schema.js";
+import { initializeSchema } from "#/db/schema.js";
 
 describe("Database initialization", () => {
   let db: Database.Database;
