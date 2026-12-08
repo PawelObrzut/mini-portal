@@ -44,8 +44,6 @@ describe("Database initialization", () => {
       .prepare("SELECT * FROM users WHERE id = ?")
       .get(result.lastInsertRowid);
 
-    console.log("USER:: ", user);
-
     const insertNote = db.prepare(`
       INSERT INTO notes (user_id, content)
       VALUES (?, ?)

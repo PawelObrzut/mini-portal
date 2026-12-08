@@ -1,10 +1,12 @@
 import type { Request, Response } from "express";
 import type Database from "better-sqlite3";
-import { registerSchema } from "#/schemas/auth.schema.js";
+import { registerSchema, loginSchema } from "#/schemas/auth.schema.js";
 
 import {
+  loginUser,
   registerUser,
   EmailAlreadyRegisteredError,
+  InvalidCredentialsError,
 } from "#/services/auth.service.js";
 
 export const register = (db: Database.Database) => {
@@ -27,6 +29,37 @@ export const register = (db: Database.Database) => {
       if (error instanceof EmailAlreadyRegisteredError) {
         res.status(409).json({
           error: "Email is already registered.",
+        });
+        return;
+      }
+
+      res.status(500).json({
+        error: "Internal server error.",
+      });
+    }
+  };
+};
+
+export const login = (db: Database.Database) => {
+  return async (req: Request, res: Response) => {
+    try {
+      const validation = loginSchema.safeParse(req.body);
+
+      if (!validation.success) {
+        res.status(400).json({
+          error: "Invalid login data.",
+        });
+        return;
+      }
+
+      const { email, password } = validation.data;
+      const user = await loginUser(db, email, password);
+
+      res.status(200).json(user);
+    } catch (error) {
+      if (error instanceof InvalidCredentialsError) {
+        res.status(401).json({
+          error: "Invalid email or password",
         });
         return;
       }
