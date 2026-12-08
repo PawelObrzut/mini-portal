@@ -46,4 +46,39 @@ describe("Express application", () => {
       created_at: expect.any(String)
     })
   });
+
+  it("rejects an invalid email address", async () => {
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({
+        email: "whatever",
+        password: "somePassword123",
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe("Invalid registration data.");
+  });
+
+  it("rejects a password shorter than 8 characters", async () => {
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({
+        email: "test@example.com",
+        password: "short",
+      });
+
+    expect(response.status).toBe(400);
+  });
+
+  it("trims whitespace around email before registration", async () => {
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({
+        email: "  test@example.com  ",
+        password: "somePassword123",
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.email).toBe("test@example.com");
+  });
 });

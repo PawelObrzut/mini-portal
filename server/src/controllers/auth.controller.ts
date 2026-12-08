@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import type Database from "better-sqlite3";
+import { registerSchema } from "#/schemas/auth.schema.js";
 
 import {
   registerUser,
@@ -9,7 +10,16 @@ import {
 export const register = (db: Database.Database) => {
   return async (req: Request, res: Response) => {
     try {
-      const { email, password } = req.body;
+      const validation = registerSchema.safeParse(req.body);
+
+      if (!validation.success) {
+        res.status(400).json({
+          error: "Invalid registration data.",
+        });
+        return;
+      }
+
+      const { email, password } = validation.data;
       const user = await registerUser(db, email, password);
 
       res.status(201).json(user);
