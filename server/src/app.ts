@@ -1,20 +1,40 @@
 import express from "express";
 import type Database from "better-sqlite3";
 import authRouter from "#/routes/auth.routes.js";
+import session from "express-session";
+import sessionStore from "#/db/session-store.js";
 
 const createApp = (db: Database.Database) => {
+  const sessionSecret = process.env.SESSION_SECRET;
+  const sessionMaxAge = 1000 * 60 * 60 * 24; 
+
+  if (!sessionSecret) {
+    throw new Error("SESSION_SECRET environment variable is required.");
+  }
+
   const app = express();
   app.use(express.json());
 
+  app.use(
+    session({
+      secret: sessionSecret,
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: sessionMaxAge,
+      },
+      store: sessionStore,
+    }),
+  );
+
   app.use("/api/auth", authRouter(db));
-  
-  app.get("/", (_req, res) => {
-    res.send("Testing initial setup");
-  });
-  
+
   app.get("/api/db-test", (_req, res) => {
     const result = db.prepare("SELECT 1 AS connected").get();
-  
+
     res.json({
       status: "ok",
       database: result,
@@ -22,6 +42,6 @@ const createApp = (db: Database.Database) => {
   });
 
   return app;
-}
+};
 
 export default createApp;

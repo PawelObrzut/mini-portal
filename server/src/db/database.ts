@@ -1,13 +1,8 @@
 import Database from "better-sqlite3";
-
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import dbPath from "#/db/database-path.js";
 import { initializeSchema } from "./schema.js";
-
-const dbPath = fileURLToPath(
-  new URL("../../data/mini-portal.db", import.meta.url),
-);
 
 mkdirSync(dirname(dbPath), { recursive: true });
 

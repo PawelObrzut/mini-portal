@@ -5,6 +5,9 @@ import Database from "better-sqlite3";
 import createApp from "#/app.js";
 import { initializeSchema } from "#/db/schema.js";
 
+// ! test-only-secret
+process.env.SESSION_SECRET = "test-only-session-secret";
+
 describe("Express application", () => {
   let db: Database.Database;
   let app: ReturnType<typeof createApp>;
@@ -107,5 +110,65 @@ describe("Express application", () => {
     });
 
     expect(response.status).toBe(400);
+  });
+});
+
+describe("Session authentication", () => {
+  let db: Database.Database;
+  let app: ReturnType<typeof createApp>;
+
+  beforeEach(() => {
+    db = new Database(":memory:");
+    initializeSchema(db);
+    app = createApp(db);
+  });
+
+  afterEach(() => {
+    db.close();
+  });
+
+  it("issues a session cookie after successful login", async () => {
+    await request(app).post("/api/auth/register").send({
+      email: "session@example.com",
+      password: "password123",
+    });
+
+    const agent = request.agent(app);
+
+    const response = await agent.post("/api/auth/login").send({
+      email: "session@example.com",
+      password: "password123",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers["set-cookie"]).toBeDefined();
+    expect(response.headers["set-cookie"][0]).toContain("connect.sid=");
+  });
+
+  it("clears the session cookie after logout", async () => {
+    await request(app).post("/api/auth/register").send({
+      email: "logout@example.com",
+      password: "password123",
+    });
+
+    const agent = request.agent(app);
+
+    const loginResponse = await agent.post("/api/auth/login").send({
+      email: "logout@example.com",
+      password: "password123",
+    });
+
+    expect(loginResponse.status).toBe(200);
+
+    const logoutResponse = await agent.post("/api/auth/logout");
+
+    expect(logoutResponse.status).toBe(200);
+    expect(logoutResponse.body.message).toBe("Logged out successfully.");
+
+    const cookies = logoutResponse.headers["set-cookie"];
+
+    expect(cookies).toBeDefined();
+    expect(cookies[0]).toContain("connect.sid=");
+    expect(cookies[0]).toMatch(/Expires=/);
   });
 });
