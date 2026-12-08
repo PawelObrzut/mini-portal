@@ -13,6 +13,14 @@ describe("Database initialization", () => {
     initializeSchema(db);
   });
 
+  const insertUser = (email: string, passwordHash = "hash123") =>
+    db
+      .prepare(`
+        INSERT INTO users (email, password_hash)
+        VALUES (?, ?)
+      `)
+      .run(email, passwordHash).lastInsertRowid;
+
   afterEach(() => {
     db.close();
   });
@@ -33,25 +41,20 @@ describe("Database initialization", () => {
   });
 
   it("deletes user's notes when the user is deleted", () => {
-    const insertUser = db.prepare(`
-      INSERT INTO users (email, password_hash)
-      VALUES (?, ?)
-    `);
-
-    const result = insertUser.run("test@example.com", "hash123");
+    const userId = insertUser("test@example.com");
 
     const user = db
       .prepare("SELECT * FROM users WHERE id = ?")
-      .get(result.lastInsertRowid);
+      .get(userId);
 
     const insertNote = db.prepare(`
-      INSERT INTO notes (user_id, content)
-      VALUES (?, ?)
+      INSERT INTO notes (user_id, title, content)
+      VALUES (?, ?, ?)
     `);
 
-    insertNote.run(result.lastInsertRowid, "This is a test.");
+    insertNote.run(userId, "This is a test.", "This is test content");
 
-    db.prepare("DELETE FROM users WHERE id = ?").run(result.lastInsertRowid);
+    db.prepare("DELETE FROM users WHERE id = ?").run(userId);
 
     const notes = db.prepare("SELECT * FROM notes").all();
 
@@ -59,23 +62,20 @@ describe("Database initialization", () => {
   });
 
   it("automatically generates valid timestamps", () => {
-    const userResult = db.prepare(`
-      INSERT INTO users (email, password_hash)
-      VALUES (?, ?)
-    `).run("test@example.com", "hash123");
+    const userId = insertUser("test@example.com");
 
     const user = db.prepare(`
       SELECT created_at
       FROM users
       WHERE id = ?
-    `).get(userResult.lastInsertRowid) as {
+    `).get(userId) as {
       created_at: string;
     };
 
     const noteResult = db.prepare(`
-      INSERT INTO notes (user_id, content)
-      VALUES (?, ?)
-    `).run(userResult.lastInsertRowid, "My first note");
+      INSERT INTO notes (user_id, title, content)
+      VALUES (?, ?, ?)
+    `).run(userId, "My first note", "This is test content");
 
     const note = db.prepare(`
       SELECT created_at, updated_at
@@ -98,15 +98,10 @@ describe("Database initialization", () => {
   });
 
   it("prevents duplicate email addresses", () => {
-    const insertUser = db.prepare(`
-      INSERT INTO users (email, password_hash)
-      VALUES (?, ?)
-    `);
-
-    insertUser.run("test@example.com", "hash123");
+    insertUser("test@example.com");
 
     expect(() => {
-      insertUser.run("test@example.com", "anotherHash");
+      insertUser("test@example.com", "anotherHash");
     }).toThrow(/UNIQUE constraint failed/);
   });
 });

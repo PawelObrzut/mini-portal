@@ -3,8 +3,12 @@ import type Database from "better-sqlite3";
 import authRouter from "#/routes/auth.routes.js";
 import session from "express-session";
 import sessionStore from "#/db/session-store.js";
+import requireAuth from "./middleware/require-auth.js";
 
-const createApp = (db: Database.Database) => {
+const createApp = (
+  db: Database.Database,
+  store: session.Store = sessionStore,
+) => {
   const sessionSecret = process.env.SESSION_SECRET;
   const sessionMaxAge = 1000 * 60 * 60 * 24; 
 
@@ -26,7 +30,7 @@ const createApp = (db: Database.Database) => {
         sameSite: "lax",
         maxAge: sessionMaxAge,
       },
-      store: sessionStore,
+      store,
     }),
   );
 

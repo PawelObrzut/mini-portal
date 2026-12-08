@@ -1,12 +1,17 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import request from "supertest";
 import Database from "better-sqlite3";
+import session from "express-session";
 
 import createApp from "#/app.js";
 import { initializeSchema } from "#/db/schema.js";
+import requireAuth from "#/middleware/require-auth.js";
 
 // ! test-only-secret
 process.env.SESSION_SECRET = "test-only-session-secret";
+
+const createTestApp = (db: Database.Database) =>
+  createApp(db, new session.MemoryStore());
 
 describe("Express application", () => {
   let db: Database.Database;
@@ -15,7 +20,7 @@ describe("Express application", () => {
   beforeEach(() => {
     db = new Database(":memory:");
     initializeSchema(db);
-    app = createApp(db);
+    app = createTestApp(db);
   });
 
   afterEach(() => {
@@ -116,11 +121,17 @@ describe("Express application", () => {
 describe("Session authentication", () => {
   let db: Database.Database;
   let app: ReturnType<typeof createApp>;
+  let agent: ReturnType<typeof request.agent>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     db = new Database(":memory:");
     initializeSchema(db);
-    app = createApp(db);
+    app = createTestApp(db);
+    agent = request.agent(app);
+    await agent.post("/api/auth/register").send({
+      email: "session@example.com",
+      password: "password123",
+    }).expect(201);
   });
 
   afterEach(() => {
@@ -128,13 +139,6 @@ describe("Session authentication", () => {
   });
 
   it("issues a session cookie after successful login", async () => {
-    await request(app).post("/api/auth/register").send({
-      email: "session@example.com",
-      password: "password123",
-    });
-
-    const agent = request.agent(app);
-
     const response = await agent.post("/api/auth/login").send({
       email: "session@example.com",
       password: "password123",
@@ -146,15 +150,8 @@ describe("Session authentication", () => {
   });
 
   it("clears the session cookie after logout", async () => {
-    await request(app).post("/api/auth/register").send({
-      email: "logout@example.com",
-      password: "password123",
-    });
-
-    const agent = request.agent(app);
-
     const loginResponse = await agent.post("/api/auth/login").send({
-      email: "logout@example.com",
+      email: "session@example.com",
       password: "password123",
     });
 
@@ -170,5 +167,65 @@ describe("Session authentication", () => {
     expect(cookies).toBeDefined();
     expect(cookies[0]).toContain("connect.sid=");
     expect(cookies[0]).toMatch(/Expires=/);
+  });
+});
+
+describe("Notes endpoints", () => {
+  let db: Database.Database;
+  let app: ReturnType<typeof createApp>;
+  let agent: ReturnType<typeof request.agent>;
+
+  beforeEach(async () => {
+    db = new Database(":memory:");
+    initializeSchema(db);
+    app = createTestApp(db);
+    agent = request.agent(app);
+    await agent.post("/api/auth/register").send({
+      email: "notes@example.com",
+      password: "password123",
+    }).expect(201);
+    await agent.post("/api/auth/login").send({
+      email: "notes@example.com",
+      password: "password123",
+    }).expect(200);
+  });
+
+  afterEach(() => {
+    db.close();
+  });
+
+  it("serves notes belonging to the logged-in user", async () => {
+    const response = await agent.get("/api/notes");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  });
+
+  it("inserts a new note into the notes table with assigned user id", async () => {
+    const response = await agent.post("/api/notes").send({
+      title: "My first note",
+      content: "Some content",
+      category: "Praca",
+    });
+
+    expect(response.status).toBe(201);
+
+    const note = db
+      .prepare("SELECT * FROM notes WHERE id = ?")
+      .get(response.body.id) as
+      | {
+          id: number;
+          user_id: number;
+          title: string;
+          content: string;
+          category: string;
+        }
+      | undefined;
+
+    expect(note).toBeDefined();
+    expect(note?.user_id).toBeDefined();
+    expect(note?.title).toBe("My first note");
+    expect(note?.content).toBe("Some content");
+    expect(note?.category).toBe("Praca");
   });
 });

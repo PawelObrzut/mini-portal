@@ -12,7 +12,9 @@ export function initializeSchema(db: Database.Database) {
     CREATE TABLE IF NOT EXISTS notes (
       id INTEGER PRIMARY KEY,
       user_id INTEGER NOT NULL,
-      content TEXT NOT NULL,
+      title TEXT NOT NULL,
+      content TEXT,
+      category TEXT,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
