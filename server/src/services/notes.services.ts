@@ -22,3 +22,31 @@ export const insertNote = (
     `)
     .get(result.lastInsertRowid);
 };
+
+export const getNotes = (
+  db: Database.Database,
+  userId: number
+) => {
+  return db
+    .prepare(`
+      SELECT id, title, content, category, created_at, updated_at
+      FROM notes
+      WHERE user_id = ?
+      ORDER BY created_at DESC, id DESC
+    `)
+    .all(userId);
+};
+
+export const getNoteById = (
+  db: Database.Database,
+  userId: number,
+  noteId: number,
+) => {
+  return db
+    .prepare(`
+      SELECT id, title, content, category, created_at, updated_at
+      FROM notes
+      WHERE id = ? AND user_id = ?
+    `)
+    .get(noteId, userId);
+};

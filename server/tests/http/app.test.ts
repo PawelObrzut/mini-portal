@@ -128,10 +128,13 @@ describe("Session authentication", () => {
     initializeSchema(db);
     app = createTestApp(db);
     agent = request.agent(app);
-    await agent.post("/api/auth/register").send({
-      email: "session@example.com",
-      password: "password123",
-    }).expect(201);
+    await agent
+      .post("/api/auth/register")
+      .send({
+        email: "session@example.com",
+        password: "password123",
+      })
+      .expect(201);
   });
 
   afterEach(() => {
@@ -180,25 +183,111 @@ describe("Notes endpoints", () => {
     initializeSchema(db);
     app = createTestApp(db);
     agent = request.agent(app);
-    await agent.post("/api/auth/register").send({
-      email: "notes@example.com",
-      password: "password123",
-    }).expect(201);
-    await agent.post("/api/auth/login").send({
-      email: "notes@example.com",
-      password: "password123",
-    }).expect(200);
+    await agent
+      .post("/api/auth/register")
+      .send({
+        email: "notes@example.com",
+        password: "password123",
+      })
+      .expect(201);
+    await agent
+      .post("/api/auth/login")
+      .send({
+        email: "notes@example.com",
+        password: "password123",
+      })
+      .expect(200);
   });
 
   afterEach(() => {
     db.close();
   });
 
-  it("serves notes belonging to the logged-in user", async () => {
-    const response = await agent.get("/api/notes");
+  it("serves notes belonging only to the logged-in user", async () => {
+    await agent
+      .post("/api/notes")
+      .send({
+        title: "First user's note",
+        content: "Private content",
+        category: "Praca",
+      })
+      .expect(201);
+
+    const secondAgent = request.agent(app);
+
+    await secondAgent
+      .post("/api/auth/register")
+      .send({
+        email: "another@example.com",
+        password: "password123",
+      })
+      .expect(201);
+
+    await secondAgent
+      .post("/api/auth/login")
+      .send({
+        email: "another@example.com",
+        password: "password123",
+      })
+      .expect(200);
+
+    const response = await secondAgent.get("/api/notes");
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual([]);
+  });
+
+  it("serves a single note belonging to the logged-in user", async () => {
+    const createResponse = await agent
+      .post("/api/notes")
+      .send({
+        title: "My private note",
+        content: "Some content",
+        category: "Praca",
+      })
+      .expect(201);
+
+    const noteId = createResponse.body.id;
+
+    const response = await agent.get(`/api/notes/${noteId}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.title).toBe("My private note");
+    expect(response.body.content).toBe("Some content");
+    expect(response.body.category).toBe("Praca");
+  });
+
+  it("does not serve a note belonging to another user", async () => {
+    const createResponse = await agent
+      .post("/api/notes")
+      .send({
+        title: "Private note",
+        content: "Secret content",
+        category: "Praca",
+      })
+      .expect(201);
+
+    const noteId = createResponse.body.id;
+
+    const secondAgent = request.agent(app);
+
+    await secondAgent
+      .post("/api/auth/register")
+      .send({
+        email: "another@example.com",
+        password: "password123",
+      })
+      .expect(201);
+
+    await secondAgent
+      .post("/api/auth/login")
+      .send({
+        email: "another@example.com",
+        password: "password123",
+      })
+      .expect(200);
+
+    await secondAgent.get(`/api/notes/${noteId}`).expect(404);
   });
 
   it("inserts a new note into the notes table with assigned user id", async () => {
