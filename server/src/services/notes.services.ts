@@ -63,3 +63,30 @@ export const deleteNoteById = (
     `)
     .run(noteId, userId);
 };
+
+export const updateNoteById = (
+  db: Database.Database,
+  userId: number,
+  noteId: number,
+  title: string,
+  content?: string,
+  category?: string,
+) => {
+  return db
+    .prepare(`
+      UPDATE notes
+      SET
+        title = ?,
+        content = ?,
+        category = ?,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND user_id = ?
+    `)
+    .run(
+      title,
+      content ?? null,
+      category ?? null,
+      noteId,
+      userId,
+    );
+};

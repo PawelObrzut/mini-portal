@@ -377,4 +377,102 @@ describe("Notes endpoints", () => {
 
     expect(existingNote).toBeDefined();
   });
+
+  it("updates a note belonging to the logged-in user", async () => {
+    const createResponse = await agent
+      .post("/api/notes")
+      .send({
+        title: "Original title",
+        content: "Original content",
+        category: "Praca",
+      })
+      .expect(201);
+
+    const noteId = createResponse.body.id;
+
+    const response = await agent
+      .put(`/api/notes/${noteId}`)
+      .send({
+        title: "Updated title",
+        content: "Updated content",
+        category: "Inwestycje",
+      })
+      .expect(200);
+
+    expect(response.body.title).toBe("Updated title");
+    expect(response.body.content).toBe("Updated content");
+    expect(response.body.category).toBe("Inwestycje");
+  });
+
+  it("does not update a note belonging to another user", async () => {
+    const createResponse = await agent
+      .post("/api/notes")
+      .send({
+        title: "Original title",
+        content: "Private content",
+        category: "Praca",
+      })
+      .expect(201);
+
+    const noteId = createResponse.body.id;
+
+    const secondAgent = request.agent(app);
+
+    await secondAgent
+      .post("/api/auth/register")
+      .send({
+        email: "another@example.com",
+        password: "password123",
+      })
+      .expect(201);
+
+    await secondAgent
+      .post("/api/auth/login")
+      .send({
+        email: "another@example.com",
+        password: "password123",
+      })
+      .expect(200);
+
+    await secondAgent
+      .put(`/api/notes/${noteId}`)
+      .send({
+        title: "Hacked title",
+        content: "Modified content",
+        category: "Inne",
+      })
+      .expect(404);
+
+    const existingNote = db
+      .prepare("SELECT * FROM notes WHERE id = ?")
+      .get(noteId) as
+      | { title: string; content: string; category: string }
+      | undefined;
+
+    expect(existingNote?.title).toBe("Original title");
+    expect(existingNote?.content).toBe("Private content");
+    expect(existingNote?.category).toBe("Praca");
+  });
+
+  it("rejects invalid note update data", async () => {
+    const createResponse = await agent
+      .post("/api/notes")
+      .send({
+        title: "Original title",
+        content: "Original content",
+        category: "Praca",
+      })
+      .expect(201);
+
+    const noteId = createResponse.body.id;
+
+    await agent
+      .put(`/api/notes/${noteId}`)
+      .send({
+        title: "   ",
+        content: "Updated content",
+        category: "Invalid category",
+      })
+      .expect(400);
+  });
 });
