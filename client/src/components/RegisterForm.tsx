@@ -39,7 +39,7 @@ const RegisterForm = ({ open, onClose }: RegisterFormProps) => {
               required
             />
 
-            <Button type="submit" variant="contained" fullWidth>
+            <Button type="submit" variant="contained" fullWidth >
               Register
             </Button>
           </Stack>
