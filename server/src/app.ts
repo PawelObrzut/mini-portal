@@ -4,13 +4,14 @@ import authRouter from "#/routes/auth.routes.js";
 import session from "express-session";
 import sessionStore from "#/db/session-store.js";
 import notesRouter from "./routes/notes.routes.js";
+import cors from "cors";
 
 const createApp = (
   db: Database.Database,
   store: session.Store = sessionStore,
 ) => {
   const sessionSecret = process.env.SESSION_SECRET;
-  const sessionMaxAge = 1000 * 60 * 60 * 24; 
+  const sessionMaxAge = 1000 * 60 * 60 * 24;
 
   if (!sessionSecret) {
     throw new Error("SESSION_SECRET environment variable is required.");
@@ -31,6 +32,13 @@ const createApp = (
         maxAge: sessionMaxAge,
       },
       store,
+    }),
+  );
+
+  app.use(
+    cors({
+      origin: "http://localhost:5173",
+      credentials: true,
     }),
   );
 
