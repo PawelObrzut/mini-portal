@@ -317,4 +317,64 @@ describe("Notes endpoints", () => {
     expect(note?.content).toBe("Some content");
     expect(note?.category).toBe("Praca");
   });
+
+  it("deletes a note belonging to the logged-in user", async () => {
+    const createResponse = await agent
+      .post("/api/notes")
+      .send({
+        title: "Note to delete",
+        content: "Some content",
+        category: "Praca",
+      })
+      .expect(201);
+
+    const noteId = createResponse.body.id;
+
+    await agent.delete(`/api/notes/${noteId}`).expect(204);
+
+    const deletedNote = db
+      .prepare("SELECT * FROM notes WHERE id = ?")
+      .get(noteId);
+
+    expect(deletedNote).toBeUndefined();
+  });
+
+  it("does not delete a note belonging to another user", async () => {
+    const createResponse = await agent
+      .post("/api/notes")
+      .send({
+        title: "Another user's note",
+        content: "Private content",
+        category: "Praca",
+      })
+      .expect(201);
+
+    const noteId = createResponse.body.id;
+
+    const secondAgent = request.agent(app);
+
+    await secondAgent
+      .post("/api/auth/register")
+      .send({
+        email: "another@example.com",
+        password: "password123",
+      })
+      .expect(201);
+
+    await secondAgent
+      .post("/api/auth/login")
+      .send({
+        email: "another@example.com",
+        password: "password123",
+      })
+      .expect(200);
+
+    await secondAgent.delete(`/api/notes/${noteId}`).expect(404);
+
+    const existingNote = db
+      .prepare("SELECT * FROM notes WHERE id = ?")
+      .get(noteId);
+
+    expect(existingNote).toBeDefined();
+  });
 });

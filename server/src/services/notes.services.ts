@@ -50,3 +50,16 @@ export const getNoteById = (
     `)
     .get(noteId, userId);
 };
+
+export const deleteNoteById = (
+  db: Database.Database,
+  userId: number,
+  noteId: number,
+) => {
+  return db
+    .prepare(`
+      DELETE FROM notes
+      WHERE id = ? AND user_id = ?
+    `)
+    .run(noteId, userId);
+};
