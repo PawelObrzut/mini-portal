@@ -3,7 +3,7 @@ import type Database from "better-sqlite3";
 import authRouter from "#/routes/auth.routes.js";
 import session from "express-session";
 import sessionStore from "#/db/session-store.js";
-import requireAuth from "./middleware/require-auth.js";
+import notesRouter from "./routes/notes.routes.js";
 
 const createApp = (
   db: Database.Database,
@@ -33,6 +33,8 @@ const createApp = (
       store,
     }),
   );
+
+  app.use("/api/notes", notesRouter(db));
 
   app.use("/api/auth", authRouter(db));
 
