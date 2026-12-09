@@ -1,6 +1,6 @@
 import { API_BASE_URL } from "./config";
 
-import type { LoginFormValues } from "../schema/auth.schema";
+import type { LoginFormValues, RegisterFormValues } from "../schema/auth.schema";
 import type { User } from "../types/types";
 
 export const login = async (
@@ -49,4 +49,25 @@ export const logout = async (): Promise<void> => {
   if (!response.ok) {
     throw new Error("Logout failed.");
   }
+};
+
+export const register = async (
+  credentials: RegisterFormValues
+): Promise<User> => {
+  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify(credentials),
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.error ?? "Registration failed.");
+  }
+
+  return data as User;
 };

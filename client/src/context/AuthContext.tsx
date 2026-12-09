@@ -8,18 +8,23 @@ import {
 
 import {
   login as loginRequest,
+  register as registerRequest,
   logout as logoutRequest,
-  getCurrentUser
+  getCurrentUser,
 } from "../api/auth";
 
 import type { User } from "../types/types";
 
-import type { LoginFormValues } from "../schema/auth.schema";
+import type {
+  LoginFormValues,
+  RegisterFormValues,
+} from "../schema/auth.schema";
 
 type AuthContextType = {
   user: User | null;
   isLoading: boolean;
   login: (credentials: LoginFormValues) => Promise<void>;
+  register: (credentials: RegisterFormValues) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -49,6 +54,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     checkSession();
   }, []);
 
+  const register = async (credentials: RegisterFormValues) => {
+    const registeredUser = await registerRequest(credentials);
+    setUser(registeredUser);
+  };
+
   const login = async (credentials: LoginFormValues) => {
     const loggedInUser = await loginRequest(credentials);
     setUser(loggedInUser);
@@ -64,6 +74,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       value={{
         user,
         isLoading,
+        register,
         login,
         logout,
       }}
