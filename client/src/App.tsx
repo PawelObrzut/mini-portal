@@ -1,14 +1,29 @@
 import { Box, IconButton, Tooltip } from "@mui/material";
 import { Navigate, Route, Routes } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import HomeIcon from "@mui/icons-material/Home";
+import LogoutIcon from "@mui/icons-material/Logout";
 
+import ProtectedRoute from "./components/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
 import LandingPage from "./pages/LandingPage";
 import ThemeToggleSwitch from "./components/ThemeToggleSwitch";
 import LoginPage from "./pages/LoginPage";
-import HomeIcon from "@mui/icons-material/Home";
-import { Link } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
 
 function App() {
+  const { user, isLoading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
+
   return (
     <>
       <Box
@@ -27,6 +42,15 @@ function App() {
             </IconButton>
           </Link>
         </Tooltip>
+
+        {!isLoading && user && (
+          <Tooltip title="Log out">
+            <IconButton onClick={handleLogout} color="primary">
+              <LogoutIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+
         <ThemeToggleSwitch />
       </Box>
 
@@ -34,7 +58,11 @@ function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+          </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Box>

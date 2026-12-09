@@ -1,12 +1,7 @@
 import { API_BASE_URL } from "./config";
 
 import type { LoginFormValues } from "../schema/auth.schema";
-
-export type User = {
-  id: number;
-  email: string;
-  created_at: string;
-};
+import type { User } from "../types/types";
 
 export const login = async (
   credentials: LoginFormValues
@@ -27,4 +22,31 @@ export const login = async (
   }
 
   return data as User;
+};
+
+export const getCurrentUser = async (): Promise<User | null> => {
+  const response = await fetch(`${API_BASE_URL}/auth/me`, {
+    credentials: "include",
+  });
+
+  if (response.status === 401) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error("Could not retrieve current user.");
+  }
+
+  return response.json();
+};
+
+export const logout = async (): Promise<void> => {
+  const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+    method: "POST",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error("Logout failed.");
+  }
 };

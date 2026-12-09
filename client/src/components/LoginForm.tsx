@@ -14,7 +14,8 @@ import {
   Typography,
 } from "@mui/material";
 
-import { login } from "../api/auth";
+import { useAuth } from "../context/AuthContext";
+
 import {
   loginSchema,
   type LoginFormValues,
@@ -24,6 +25,8 @@ import {
 const LoginForm = () => {
   const [serverError, setServerError] = useState("");
   const navigate = useNavigate();
+
+  const { login } = useAuth();
 
   const {
     register,

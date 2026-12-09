@@ -1,24 +1,35 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { AuthProvider } from "../context/AuthContext";
 import AppThemeProvider from "../providers/AppThemeProvider";
+import { getCurrentUser } from "../api/auth";
+
+vi.mock("../api/auth", () => ({
+  getCurrentUser: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
+}));
 
 const THEME_STORAGE_KEY = "mini-portal-theme";
 
 const renderApp = () =>
   render(
-    <MemoryRouter>
-      <AppThemeProvider>
-        <App />
-      </AppThemeProvider>
-    </MemoryRouter>,
+    <AuthProvider>
+      <MemoryRouter>
+        <AppThemeProvider>
+          <App />
+        </AppThemeProvider>
+      </MemoryRouter>
+    </AuthProvider>,
   );
 
 describe("Mini Portal application layout", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    vi.mocked(getCurrentUser).mockResolvedValue(null);
   });
 
   it("renders the landing page content and the default light theme control", () => {
