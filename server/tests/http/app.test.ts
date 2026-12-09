@@ -171,6 +171,26 @@ describe("Session authentication", () => {
     expect(cookies[0]).toContain("connect.sid=");
     expect(cookies[0]).toMatch(/Expires=/);
   });
+
+  it("returns the current user when authenticated", async () => {
+    await agent
+      .post("/api/auth/login")
+      .send({
+        email: "session@example.com",
+        password: "password123",
+      })
+      .expect(200);
+
+    const response = await agent.get("/api/auth/me");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      email: "session@example.com",
+    });
+    expect(response.body).toHaveProperty("id");
+    expect(response.body).toHaveProperty("created_at");
+    expect(response.body).not.toHaveProperty("password");
+  });
 });
 
 describe("Notes endpoints", () => {

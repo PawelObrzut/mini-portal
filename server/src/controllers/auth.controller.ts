@@ -7,6 +7,7 @@ import {
   registerUser,
   EmailAlreadyRegisteredError,
   InvalidCredentialsError,
+  getUserById
 } from "#/services/auth.service.js";
 
 export const register = (db: Database.Database) => {
@@ -95,4 +96,29 @@ export const logout = (req: Request, res: Response) => {
       message: "Logged out successfully.",
     });
   });
+};
+
+export const getCurrentUser = (db: Database.Database) => {
+  return (req: Request, res: Response) => {
+    const userId = req.session.userId;
+
+    if (!userId) {
+      res.status(401).json({
+        error: "Not authenticated.",
+      });
+      return;
+    }
+
+    const user = getUserById(db, userId);
+
+    if (!user) {
+      req.session.destroy(() => {});
+      res.status(401).json({
+        error: "Not authenticated.",
+      });
+      return;
+    }
+
+    res.status(200).json(user);
+  };
 };

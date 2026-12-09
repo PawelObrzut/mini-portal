@@ -95,3 +95,12 @@ export const loginUser = async (
     created_at: user.created_at,
   };
 };
+
+export const getUserById = (
+  db: Database.Database,
+  userId: number,
+) => {
+  return db
+    .prepare("SELECT id, email, created_at FROM users WHERE id = ?")
+    .get(userId);
+};
