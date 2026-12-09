@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +8,7 @@ import {
   Box,
   Button,
   Paper,
+  Snackbar,
   Stack,
   TextField,
   Typography,
@@ -16,11 +16,7 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 
-import {
-  loginSchema,
-  type LoginFormValues,
-} from "../schema/auth.schema";
-
+import { loginSchema, type LoginFormValues } from "../schema/auth.schema";
 
 const LoginForm = () => {
   const [serverError, setServerError] = useState("");
@@ -44,7 +40,7 @@ const LoginForm = () => {
       navigate("/dashboard");
     } catch (error) {
       setServerError(
-        error instanceof Error ? error.message : "Something went wrong."
+        error instanceof Error ? error.message : "Something went wrong.",
       );
     }
   };
@@ -87,9 +83,20 @@ const LoginForm = () => {
                 helperText={errors.password?.message}
               />
 
-              {serverError && (
-                <Alert severity="error">{serverError}</Alert>
-              )}
+              <Snackbar
+                open={!!serverError}
+                autoHideDuration={4000}
+                onClose={() => setServerError("")}
+                anchorOrigin={{ vertical: "top", horizontal: "center" }}
+              >
+                <Alert
+                  severity="error"
+                  onClose={() => setServerError("")}
+                  variant="filled"
+                >
+                  {serverError}
+                </Alert>
+              </Snackbar>
 
               <Button
                 type="submit"
