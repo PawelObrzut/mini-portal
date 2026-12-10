@@ -17,3 +17,12 @@ export const getNotes = async (): Promise<Note[]> => {
   await handleResponse(response);
   return response.json();
 };
+
+export const deleteNote = async (id: number): Promise<void> => {
+  const response = await fetch(`${API_BASE_URL}/notes/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  await handleResponse(response);
+};
