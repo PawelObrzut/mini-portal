@@ -58,7 +58,7 @@ describe("Authentication routes", () => {
     expect(
       await screen.findByRole("heading", { name: "Welcome to Mini Portal" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "My Notes" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Notes:" })).not.toBeInTheDocument();
   });
 
   it("logs in and opens the protected dashboard", async () => {
@@ -77,7 +77,7 @@ describe("Authentication routes", () => {
     );
     await userEventInstance.click(screen.getByRole("button", { name: "Login" }));
 
-    expect(await screen.findByRole("heading", { name: "My Notes" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Notes:" })).toBeInTheDocument();
     expect(login).toHaveBeenCalledOnce();
     expect(vi.mocked(login).mock.calls[0]?.[0]).toEqual({
       email: user.email,
@@ -92,7 +92,7 @@ describe("Authentication routes", () => {
     vi.mocked(getNotes).mockResolvedValue([]);
     renderApp(["/dashboard"]);
 
-    expect(await screen.findByRole("heading", { name: "My Notes" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Notes:" })).toBeInTheDocument();
     await userEventInstance.click(
       screen.getByRole("button", { name: "Log out" }),
     );
