@@ -1,30 +1,29 @@
+
 import {
   createContext,
   useContext,
-  useEffect,
-  useState,
   type ReactNode,
 } from "react";
 
 import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+
+import {
   login as loginRequest,
-  register as registerRequest,
   logout as logoutRequest,
   getCurrentUser,
 } from "../api/auth";
 
 import type { User } from "../types/types";
-
-import type {
-  LoginFormValues,
-  RegisterFormValues,
-} from "../schema/auth.schema";
+import type { LoginFormValues } from "../schema/auth.schema";
 
 type AuthContextType = {
   user: User | null;
   isLoading: boolean;
   login: (credentials: LoginFormValues) => Promise<void>;
-  register: (credentials: RegisterFormValues) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -34,47 +33,52 @@ type AuthProviderProps = {
   children: ReactNode;
 };
 
+const CURRENT_USER_QUERY_KEY = ["currentUser"];
+
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const checkSession = async () => {
-      try {
-        const currentUser = await getCurrentUser();
-        setUser(currentUser);
-      } catch (error) {
-        console.error("Session check failed:", error);
-        setUser(null);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const {
+    data: user = null,
+    isPending,
+  } = useQuery({
+    queryKey: CURRENT_USER_QUERY_KEY,
+    queryFn: getCurrentUser,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  });
 
-    checkSession();
-  }, []);
+  const loginMutation = useMutation({
+    mutationFn: loginRequest,
+    onSuccess: (loggedInUser) => {
+      queryClient.setQueryData(CURRENT_USER_QUERY_KEY, loggedInUser);
 
-  const register = async (credentials: RegisterFormValues) => {
-    const registeredUser = await registerRequest(credentials);
-    setUser(registeredUser);
-  };
+      queryClient.removeQueries({ queryKey: ["notes"] });
+    },
+  });
+
+  const logoutMutation = useMutation({
+    mutationFn: logoutRequest,
+    onSuccess: () => {
+      queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null);
+
+      queryClient.removeQueries({ queryKey: ["notes"] });
+    },
+  });
 
   const login = async (credentials: LoginFormValues) => {
-    const loggedInUser = await loginRequest(credentials);
-    setUser(loggedInUser);
+    await loginMutation.mutateAsync(credentials);
   };
 
   const logout = async () => {
-    await logoutRequest();
-    setUser(null);
+    await logoutMutation.mutateAsync();
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        isLoading,
-        register,
+        isLoading: isPending,
         login,
         logout,
       }}

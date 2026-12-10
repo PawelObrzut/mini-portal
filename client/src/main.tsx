@@ -12,14 +12,14 @@ import AppThemeProvider from "./providers/AppThemeProvider.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AuthProvider>
-      <BrowserRouter>
-        <AppThemeProvider>
-          <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppThemeProvider>
             <App />
-          </QueryClientProvider>
-        </AppThemeProvider>
-      </BrowserRouter>
-    </AuthProvider>
+          </AppThemeProvider>
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
   </StrictMode>,
 );
