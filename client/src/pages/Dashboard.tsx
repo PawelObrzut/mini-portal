@@ -1,5 +1,12 @@
-import { Alert, Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
-import AddBoxIcon from '@mui/icons-material/AddBox';
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Stack,
+  Typography,
+} from "@mui/material";
+import AddBoxIcon from "@mui/icons-material/AddBox";
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -43,7 +50,10 @@ const Dashboard = () => {
             <Button
               variant="contained"
               startIcon={<AddBoxIcon />}
-              onClick={() => setCreateDialogOpen(true)}
+              onClick={(event) => {
+                event.currentTarget.blur();
+                setCreateDialogOpen(true);
+              }}
             >
               Add note
             </Button>
