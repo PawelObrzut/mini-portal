@@ -5,7 +5,6 @@ import session from "express-session";
 
 import createApp from "#/app.js";
 import { initializeSchema } from "#/db/schema.js";
-import requireAuth from "#/middleware/require-auth.js";
 
 // ! test-only-secret
 process.env.SESSION_SECRET = "test-only-session-secret";
@@ -336,6 +335,21 @@ describe("Notes endpoints", () => {
     expect(note?.title).toBe("My first note");
     expect(note?.content).toBe("Some content");
     expect(note?.category).toBe("Praca");
+  });
+
+  it("rejects unauthenticated requests", async () => {
+    const anonymousAgent = request.agent(app);
+
+    await anonymousAgent.get("/api/notes").expect(401);
+
+    await anonymousAgent
+      .post("/api/notes")
+      .send({
+        title: "Unauthorized note",
+        content: "This should not be created.",
+        category: "Praca",
+      })
+      .expect(401);
   });
 
   it("deletes a note belonging to the logged-in user", async () => {
