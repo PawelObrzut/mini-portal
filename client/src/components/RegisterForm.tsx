@@ -1,8 +1,6 @@
-
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "react-router-dom";
 
 import {
   Alert,
@@ -15,11 +13,9 @@ import {
   TextField,
 } from "@mui/material";
 
-import { useAuth } from "../context/AuthContext";
-import {
-  registerSchema,
-  type RegisterFormValues,
-} from "../schema/auth.schema";
+import { register as registerRequest } from "../api/auth";
+
+import { registerSchema, type RegisterFormValues } from "../schema/auth.schema";
 
 type RegisterFormProps = {
   open: boolean;
@@ -28,8 +24,6 @@ type RegisterFormProps = {
 
 const RegisterForm = ({ open, onClose }: RegisterFormProps) => {
   const [serverError, setServerError] = useState("");
-  const { register: registerUser } = useAuth();
-  const navigate = useNavigate();
 
   const {
     register,
@@ -43,12 +37,11 @@ const RegisterForm = ({ open, onClose }: RegisterFormProps) => {
     setServerError("");
 
     try {
-      await registerUser(values);
+      await registerRequest(values);
       onClose();
-      navigate("/dashboard");
     } catch (error) {
       setServerError(
-        error instanceof Error ? error.message : "Something went wrong."
+        error instanceof Error ? error.message : "Something went wrong.",
       );
     }
   };
@@ -58,11 +51,7 @@ const RegisterForm = ({ open, onClose }: RegisterFormProps) => {
       <DialogTitle>Create an account</DialogTitle>
 
       <DialogContent>
-        <Box
-          component="form"
-          onSubmit={handleSubmit(onSubmit)}
-          sx={{ pt: 1 }}
-        >
+        <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ pt: 1 }}>
           <Stack spacing={2}>
             <TextField
               label="Email"
@@ -84,9 +73,7 @@ const RegisterForm = ({ open, onClose }: RegisterFormProps) => {
               helperText={errors.password?.message}
             />
 
-            {serverError && (
-              <Alert severity="error">{serverError}</Alert>
-            )}
+            {serverError && <Alert severity="error">{serverError}</Alert>}
 
             <Button
               type="submit"

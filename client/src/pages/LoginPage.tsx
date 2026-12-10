@@ -7,8 +7,6 @@ import RegisterForm from "../components/RegisterForm";
 const LoginPage = () => {
   const [registerOpen, setRegisterOpen] = useState(false);
 
-  const toggleRegister = () => setRegisterOpen((prev) => !prev);
-
   return (
     <Box
       sx={{
@@ -32,13 +30,11 @@ const LoginPage = () => {
         </Typography>
 
         <Button
-          onClick={toggleRegister}
-          variant="contained"
-          sx={{
-            minWidth: 180,
-            bgcolor: "#005c69",
-            "&:hover": { bgcolor: "#004650" },
+          onClick={(event) => {
+            event.currentTarget.blur();
+            setRegisterOpen(true);
           }}
+          variant="contained"
         >
           Register
         </Button>
