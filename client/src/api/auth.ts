@@ -1,7 +1,10 @@
 import { API_BASE_URL } from "./config";
 
-import type { LoginFormValues, RegisterFormValues } from "../schema/auth.schema";
-import type { User } from "../types/types";
+import type {
+  LoginFormValues,
+  RegisterFormValues,
+  User,
+} from "../schema/auth.schema";
 
 export const login = async (
   credentials: LoginFormValues

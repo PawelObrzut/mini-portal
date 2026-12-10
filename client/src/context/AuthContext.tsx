@@ -17,8 +17,7 @@ import {
   getCurrentUser,
 } from "../api/auth";
 
-import type { User } from "../types/types";
-import type { LoginFormValues } from "../schema/auth.schema";
+import type { LoginFormValues, User } from "../schema/auth.schema";
 
 type AuthContextType = {
   user: User | null;

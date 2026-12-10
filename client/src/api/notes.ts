@@ -1,7 +1,6 @@
 
 import { API_BASE_URL } from "./config";
-import type { Note } from "../types/types";
-import type { NoteFormValues } from "../schema/note.schema";
+import type { Note, NoteFormValues } from "../schema/note.schema";
 
 const handleResponse = async (response: Response) => {
   if (!response.ok) {

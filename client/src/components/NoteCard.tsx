@@ -23,7 +23,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { deleteNote } from "../api/notes";
-import type { Note } from "../types/types";
+import type { Note } from "../schema/note.schema";
 
 type NoteCardProps = {
   note: Note;

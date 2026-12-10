@@ -8,7 +8,7 @@ import { getCurrentUser, login, logout } from "../api/auth";
 import { getNotes } from "../api/notes";
 import { AuthProvider } from "../context/AuthContext";
 import AppThemeProvider from "../providers/AppThemeProvider";
-import type { User } from "../types/types";
+import type { User } from "../schema/auth.schema";
 
 vi.mock("../api/auth", () => ({
   getCurrentUser: vi.fn(),
@@ -17,6 +17,7 @@ vi.mock("../api/auth", () => ({
 }));
 
 vi.mock("../api/notes", () => ({
+  createNote: vi.fn(),
   getNotes: vi.fn(),
 }));
 
@@ -52,11 +53,11 @@ describe("Authentication routes", () => {
     vi.mocked(getNotes).mockResolvedValue([]);
   });
 
-  it("redirects unauthenticated dashboard visits to the landing page", async () => {
+  it("redirects unauthenticated dashboard visits to the sign-in page", async () => {
     renderApp(["/dashboard"]);
 
     expect(
-      await screen.findByRole("heading", { name: "Welcome to Mini Portal" }),
+      await screen.findByRole("heading", { name: "Sign in" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Notes:" })).not.toBeInTheDocument();
   });
@@ -85,7 +86,7 @@ describe("Authentication routes", () => {
     });
   });
 
-  it("logs out and returns to the landing page", async () => {
+  it("logs out and returns to the sign-in page", async () => {
     const userEventInstance = userEvent.setup();
     vi.mocked(getCurrentUser).mockResolvedValue(user);
     vi.mocked(logout).mockResolvedValue();
@@ -98,7 +99,7 @@ describe("Authentication routes", () => {
     );
 
     expect(
-      await screen.findByRole("heading", { name: "Welcome to Mini Portal" }),
+      await screen.findByRole("heading", { name: "Sign in" }),
     ).toBeInTheDocument();
     expect(logout).toHaveBeenCalledOnce();
   });
