@@ -1,6 +1,7 @@
 
 import { API_BASE_URL } from "./config";
 import type { Note } from "../types/types";
+import type { NoteFormValues } from "../schema/note.schema";
 
 const handleResponse = async (response: Response) => {
   if (!response.ok) {
@@ -25,4 +26,16 @@ export const deleteNote = async (id: number): Promise<void> => {
   });
 
   await handleResponse(response);
+};
+
+export const createNote = async (note: NoteFormValues): Promise<Note> => {
+  const response = await fetch(`${API_BASE_URL}/notes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(note),
+  });
+
+  await handleResponse(response);
+  return response.json();
 };

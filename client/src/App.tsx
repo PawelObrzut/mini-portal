@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { Link, useNavigate } from "react-router-dom";
 import HomeIcon from "@mui/icons-material/Home";
 import LogoutIcon from "@mui/icons-material/Logout";
+import DashboardIcon from "@mui/icons-material/Dashboard";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
@@ -39,6 +40,14 @@ function App() {
           <Link to="/" aria-label="Home">
             <IconButton color="primary">
               <HomeIcon />
+            </IconButton>
+          </Link>
+        </Tooltip>
+
+        <Tooltip title="Dashboard">
+          <Link to="/dashboard" aria-label="Dashboard">
+            <IconButton color="primary">
+              <DashboardIcon />
             </IconButton>
           </Link>
         </Tooltip>
