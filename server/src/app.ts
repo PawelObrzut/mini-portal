@@ -20,6 +20,15 @@ const createApp = (
   const app = express();
   app.use(express.json());
 
+  const allowedOrigins = ["http://localhost:5173", "http://localhost:4173"];
+
+  app.use(
+    cors({
+      origin: allowedOrigins,
+      credentials: true,
+    }),
+  );
+  
   app.use(
     session({
       secret: sessionSecret,
@@ -35,23 +44,13 @@ const createApp = (
     }),
   );
 
-  app.use(
-    cors({
-      origin: "http://localhost:5173",
-      credentials: true,
-    }),
-  );
-
   app.use("/api/notes", notesRouter(db));
 
   app.use("/api/auth", authRouter(db));
 
-  app.get("/api/db-test", (_req, res) => {
-    const result = db.prepare("SELECT 1 AS connected").get();
-
-    res.json({
-      status: "ok",
-      database: result,
+  app.use((_req, res) => {
+    res.status(404).json({
+      error: "Route not found.",
     });
   });
 
